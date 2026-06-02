@@ -1,0 +1,20 @@
+{
+  "name": "quiz-generator-ai",
+  "version": "1.0.0",
+  "description": "Intelligent Gemini-powered Quiz Generator using HTML, CSS, and Vanilla JS.",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y http-server -p 3000 -o"
+  },
+  "keywords": [
+    "quiz",
+    "generator",
+    "gemini",
+    "ai",
+    "html5",
+    "css3",
+    "javascript"
+  ],
+  "author": "Antigravity & User",
+  "license": "MIT"
+}

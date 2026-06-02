@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizMind AI - Intelligent Gemini Quiz Generator</title>
+  <meta name="description" content="Generate customized, interactive quizzes on any topic using the power of Gemini AI. Pure client-side, secure, and beautiful.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+  <!-- Scripts -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Decorative background elements -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <svg class="brain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-4.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2Z"/>
+          <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-4.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2Z"/>
+        </svg>
+        <span class="logo-text">QuizMind<span class="highlight">AI</span></span>
+      </div>
+
+      <div class="header-controls">
+        <!-- Theme Toggle Button -->
+        <button id="btn-theme-toggle" class="theme-toggle" aria-label="Toggle light/dark mode" title="Toggle theme">
+          <!-- Moon icon (shown in dark mode) -->
+          <svg id="icon-moon" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <!-- Sun icon (shown in light mode) -->
+          <svg id="icon-sun" class="theme-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <div id="key-badge" class="key-badge hidden">
+          <span class="badge-dot"></span>
+          <span class="badge-text">Connected</span>
+          <button id="btn-disconnect" title="Disconnect API Key" aria-label="Disconnect API Key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+              <line x1="12" y1="2" x2="12" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Screens Viewport -->
+    <main class="viewport">
+      
+      <!-- 1. API Key Setup Screen -->
+      <section id="screen-auth" class="screen active">
+        <div class="card auth-card">
+          <div class="card-header">
+            <h2>Welcome to QuizMind AI</h2>
+            <p>Generate highly engaging, customized quizzes on any topic instantly. To get started, please provide your Gemini API key.</p>
+          </div>
+          
+          <form id="auth-form" class="auth-form">
+            <div class="input-group">
+              <label for="api-key-input">Gemini API Key</label>
+              <div class="input-wrapper">
+                <input type="password" id="api-key-input" placeholder="AIzaSy..." required autocomplete="current-password">
+                <button type="button" id="btn-toggle-key" class="icon-button" aria-label="Toggle API Key visibility">
+                  <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+              <span class="input-hint">Your API key is stored locally in your browser's <code>localStorage</code>. It is only sent directly to Google's official Gemini endpoint.</span>
+            </div>
+            
+            <div class="auth-buttons">
+              <button type="submit" id="btn-connect" class="btn btn-primary btn-glowing">
+                <span>Connect & Continue</span>
+                <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+              <button type="button" id="btn-demo" class="btn btn-secondary">
+                <span>Try Demo Mode</span>
+              </button>
+            </div>
+          </form>
+          
+          <div id="auth-error" class="alert alert-danger hidden">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span id="auth-error-msg">Invalid API key. Please check and try again.</span>
+          </div>
+
+          <div class="key-help">
+            <p>Don't have a Gemini API key? <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Get one for free at Google AI Studio &nearr;</a></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Quiz Configuration Screen -->
+      <section id="screen-dashboard" class="screen">
+        <div class="card dashboard-card">
+          <div class="card-header">
+            <h2>Configure Your Quiz</h2>
+            <p>Define the topic and options. Gemini will build a custom quiz tailored to your preferences.</p>
+          </div>
+          
+          <form id="quiz-config-form" class="config-form">
+            <!-- Topic Input -->
+            <div class="input-group">
+              <label for="quiz-topic">Quiz Topic</label>
+              <input type="text" id="quiz-topic" placeholder="e.g., Quantum Mechanics, JavaScript Array Methods, World War II History" required>
+              
+              <div class="suggestions">
+                <span class="suggestion-tag" data-topic="World History">World History</span>
+                <span class="suggestion-tag" data-topic="Web Development">Web Development</span>
+                <span class="suggestion-tag" data-topic="Astrophysics">Astrophysics</span>
+                <span class="suggestion-tag" data-topic="General Science">General Science</span>
+                <span class="suggestion-tag" data-topic="Pop Culture & Movies">Movies & TV</span>
+              </div>
+            </div>
+            
+            <div class="config-grid">
+              <!-- Difficulty -->
+              <div class="input-group">
+                <label>Difficulty</label>
+                <div class="segmented-control">
+                  <input type="radio" name="difficulty" id="diff-easy" value="easy">
+                  <label for="diff-easy">Easy</label>
+                  
+                  <input type="radio" name="difficulty" id="diff-medium" value="medium" checked>
+                  <label for="diff-medium">Medium</label>
+                  
+                  <input type="radio" name="difficulty" id="diff-hard" value="hard">
+                  <label for="diff-hard">Hard</label>
+                </div>
+              </div>
+              
+              <!-- Number of Questions -->
+              <div class="input-group">
+                <label>Questions</label>
+                <div class="segmented-control">
+                  <input type="radio" name="num-questions" id="q-5" value="5" checked>
+                  <label for="q-5">5</label>
+                  
+                  <input type="radio" name="num-questions" id="q-10" value="10">
+                  <label for="q-10">10</label>
+                  
+                  <input type="radio" name="num-questions" id="q-15" value="15">
+                  <label for="q-15">15</label>
+                </div>
+              </div>
+
+              <!-- Question Type -->
+              <div class="input-group">
+                <label>Question Style</label>
+                <div class="segmented-control">
+                  <input type="radio" name="quiz-type" id="type-multiple" value="multiple" checked>
+                  <label for="type-multiple">Multiple Choice</label>
+                  
+                  <input type="radio" name="quiz-type" id="type-boolean" value="boolean">
+                  <label for="type-boolean">True / False</label>
+                </div>
+              </div>
+            </div>
+            
+            <button type="submit" id="btn-generate" class="btn btn-primary btn-large btn-glowing">
+              <svg class="gen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+              </svg>
+              <span>Generate Quiz</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 3. Quiz Generating/Loading Screen -->
+      <section id="screen-loading" class="screen">
+        <div class="card loading-card">
+          <div class="loading-animation">
+            <div class="neural-spinner">
+              <div class="node node-1"></div>
+              <div class="node node-2"></div>
+              <div class="node node-3"></div>
+              <div class="node node-4"></div>
+              <div class="core-node"></div>
+              <svg class="pulse-lines" viewBox="0 0 100 100">
+                <line x1="50" y1="15" x2="50" y2="85" />
+                <line x1="15" y1="50" x2="85" y2="50" />
+                <line x1="25" y1="25" x2="75" y2="75" />
+                <line x1="25" y1="75" x2="75" y2="25" />
+              </svg>
+            </div>
+          </div>
+          
+          <h2 class="loading-title">Generating Your Quiz</h2>
+          <p id="loading-status" class="loading-subtitle">Contacting Gemini AI...</p>
+          
+          <div class="loading-progress-container">
+            <div id="loading-progress-bar" class="loading-progress-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Active Quiz Gameplay Screen -->
+      <section id="screen-quiz" class="screen">
+        <div class="quiz-info-bar">
+          <div class="quiz-progress-section">
+            <span id="quiz-question-tracker">Question 1 of 5</span>
+            <div class="progress-track">
+              <div id="quiz-progress-fill" class="progress-fill" style="width: 20%;"></div>
+            </div>
+          </div>
+          <div class="quiz-timer-section">
+            <svg class="timer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span id="quiz-timer-text">00:00</span>
+          </div>
+        </div>
+
+        <div class="card quiz-card">
+          <div class="quiz-question-container">
+            <h3 id="quiz-question-text">Loading question...</h3>
+          </div>
+          
+          <div id="quiz-options-container" class="options-grid">
+            <!-- Dynamic choice buttons generated here -->
+          </div>
+          
+          <div id="quiz-feedback-box" class="feedback-box hidden">
+            <div class="feedback-header">
+              <span id="feedback-verdict" class="verdict-label">Correct!</span>
+            </div>
+            <p id="feedback-explanation">Explanation goes here...</p>
+          </div>
+          
+          <div class="quiz-action-bar">
+            <button id="btn-submit-answer" class="btn btn-secondary hidden" disabled>Confirm Answer</button>
+            <button id="btn-next-question" class="btn btn-primary">
+              <span>Next Question</span>
+              <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Results Screen -->
+      <section id="screen-results" class="screen">
+        <div class="card results-card">
+          <div class="results-summary">
+            <h2>Quiz Results</h2>
+            <p class="results-topic" id="results-topic-display">Topic: CSS Grid & Flexbox</p>
+            
+            <div class="score-visualization">
+              <svg class="score-ring" viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--primary-start)" />
+                    <stop offset="100%" stop-color="var(--primary-end)" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="60" cy="60" r="54" />
+                <circle id="ring-progress" class="ring-progress" cx="60" cy="60" r="54" stroke="url(#scoreGradient)" />
+              </svg>
+              <div class="score-text-container">
+                <span id="score-percentage" class="score-percent">0%</span>
+                <span id="score-raw" class="score-fraction">0/0</span>
+              </div>
+            </div>
+            
+            <h3 id="results-message" class="results-message">Well Done!</h3>
+            <p id="results-submessage">You answered 4 out of 5 questions correctly.</p>
+          </div>
+          
+          <div class="results-actions">
+            <button id="btn-restart" class="btn btn-primary btn-glowing">Create New Quiz</button>
+            <button id="btn-toggle-review" class="btn btn-secondary">Review Answers</button>
+          </div>
+          
+          <!-- Detailed Review List (Initially Hidden) -->
+          <div id="results-review-section" class="review-section hidden">
+            <h4>Detailed Review</h4>
+            <div id="review-list" class="review-list">
+              <!-- Dynamic review items generated here -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Powered by Google Gemini 2.5 Flash &bull; Built with standard HTML, CSS, and JS</p>
+    </footer>
+  </div>
+</body>
+</html>
